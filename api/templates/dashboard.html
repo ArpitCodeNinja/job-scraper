@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Job Ingestion Pipeline — Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #12151c; --border: #22262f;
+    --text: #e6e8eb; --muted: #8a8f98; --accent: #5b8cff;
+    --ok: #3ddc97; --warn: #ffb545; --err: #ff5c5c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    padding: 32px 20px 64px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 20px; margin-bottom: 20px;
+  }
+  .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); margin: 0 0 14px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge.success { background: rgba(61,220,151,.15); color: var(--ok); }
+  .badge.fallback_success { background: rgba(255,181,69,.15); color: var(--warn); }
+  .badge.failure { background: rgba(255,92,92,.15); color: var(--err); }
+  .tag {
+    display: inline-block; background: #1c2130; color: var(--accent);
+    border-radius: 5px; padding: 2px 6px; font-size: 11px; margin-right: 4px;
+  }
+  form { margin: 0; }
+  button {
+    background: var(--accent); color: white; border: none; padding: 9px 16px;
+    border-radius: 7px; font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  code { background: #1c2130; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Job Ingestion Pipeline</h1>
+  <div class="sub">Primary: HTML scrape of RemoteOK · Fallback: public JSON API · Source: <code>remoteok.com</code></div>
+
+  <div class="panel">
+    <h2>Trigger a run</h2>
+    <form action="/run" method="post" onsubmit="setTimeout(()=>location.reload(), 500)">
+      <button type="submit">Run ingestion now</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Recent runs</h2>
+    {% if runs %}
+    <table>
+      <tr><th>Time</th><th>Status</th><th>Source used</th><th>Found</th><th>Duration</th><th>Error</th></tr>
+      {% for r in runs %}
+      <tr>
+        <td>{{ r.started_readable }}</td>
+        <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+        <td>{{ r.source_used }}</td>
+        <td>{{ r.listings_found }}</td>
+        <td>{{ r.duration }}s</td>
+        <td style="color: var(--muted); max-width: 260px;">{{ r.error or "—" }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty">No runs yet — click "Run ingestion now" above.</div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Listings ({{ listings|length }})</h2>
+    {% if listings %}
+    <table>
+      <tr><th>Title</th><th>Company</th><th>Location</th><th>Tags</th><th>Source</th></tr>
+      {% for l in listings %}
+      <tr>
+        <td><a href="{{ l.url }}" target="_blank">{{ l.title }}</a></td>
+        <td>{{ l.company }}</td>
+        <td>{{ l.location }}</td>
+        <td>{% for t in l.tags %}<span class="tag">{{ t }}</span>{% endfor %}</td>
+        <td style="color: var(--muted);">{{ l.source }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty">No listings ingested yet.</div>
+    {% endif %}
+  </div>
+</div>
+</body>
+</html>

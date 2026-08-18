@@ -1,0 +1,19 @@
+[
+  {"legal": "This API is provided as-is for personal use, see remoteok.com/terms"},
+  {
+    "id": "12345",
+    "position": "Senior Backend Engineer",
+    "company": "Acme Corp",
+    "location": "San Francisco, CA",
+    "url": "https://remoteok.com/remote-jobs/12345",
+    "tags": ["python", "backend"]
+  },
+  {
+    "id": "12346",
+    "position": "Frontend Developer",
+    "company": "WidgetCo",
+    "location": "Remote",
+    "url": "https://remoteok.com/remote-jobs/12346",
+    "tags": ["react", "frontend"]
+  }
+]
