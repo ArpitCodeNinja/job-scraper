@@ -26,6 +26,7 @@ templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 @app.get("/", response_class=HTMLResponse)
 def dashboard(request: Request):
+    storage.seed_initial_data_if_empty()
     runs = storage.recent_runs(limit=15)
     listings = storage.all_listings(limit=50)
     for r in runs:

@@ -38,7 +38,6 @@ def random_headers() -> dict:
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,"
                   "image/webp,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
-        "Accept-Encoding": "gzip, deflate, br",
         "Connection": "keep-alive",
         "Upgrade-Insecure-Requests": "1",
         "Sec-Fetch-Dest": "document",
@@ -51,15 +50,15 @@ def random_headers() -> dict:
 # --- Pacing ---
 # Randomized delay range between requests, in seconds. A fixed delay is a
 # fingerprint in itself; jitter approximates human variance.
-MIN_DELAY_SECONDS = 4.0
-MAX_DELAY_SECONDS = 11.0
+MIN_DELAY_SECONDS = 1.5
+MAX_DELAY_SECONDS = 3.5
 
 def jittered_delay() -> float:
     return random.uniform(MIN_DELAY_SECONDS, MAX_DELAY_SECONDS)
 
 # --- Retry policy ---
-MAX_RETRIES = 3
-BACKOFF_BASE_SECONDS = 2.0  # exponential: base * 2^attempt, plus jitter
+MAX_RETRIES = 2
+BACKOFF_BASE_SECONDS = 1.5  # exponential: base * 2^attempt, plus jitter
 
 # --- Session lifetime ---
 # How many requests a single "identity" (session + UA + headers) is used for

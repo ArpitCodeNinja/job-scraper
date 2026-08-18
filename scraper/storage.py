@@ -102,3 +102,27 @@ def all_listings(limit=200):
         d["tags"] = json.loads(d["tags"]) if d["tags"] else []
         out.append(d)
     return out
+
+
+def seed_initial_data_if_empty():
+    """Seed initial sample data if the listings table is empty (e.g. on fresh Render deploy)."""
+    if all_listings(limit=1):
+        return
+    fixtures_file = Path(__file__).parent.parent / "fixtures" / "remoteok_api_sample.json"
+    if fixtures_file.exists():
+        try:
+            from . import parser
+            data = json.loads(fixtures_file.read_text())
+            listings = parser.parse_api_json(data)
+            upsert_listings(listings)
+            log_run(
+                started_at=time.time(),
+                finished_at=time.time(),
+                status="seed_initial",
+                source_used="fixture_seed",
+                listings_found=len(listings),
+                error=None,
+            )
+        except Exception:
+            pass
+

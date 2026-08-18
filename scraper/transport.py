@@ -18,7 +18,11 @@ logger = logging.getLogger(__name__)
 # Status codes and response signals that indicate an active block rather
 # than a normal error.
 BLOCK_STATUS_CODES = {403, 429, 503}
-CAPTCHA_MARKERS = ("captcha", "are you human", "verify you are a human")
+CAPTCHA_MARKERS = (
+    "captcha", "are you human", "verify you are a human",
+    "cloudflare", "just a moment", "attention required",
+    "turnstile", "enable javascript",
+)
 
 
 def _looks_blocked(resp: requests.Response) -> bool:

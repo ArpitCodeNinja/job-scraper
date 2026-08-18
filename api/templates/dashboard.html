@@ -56,10 +56,37 @@
 
   <div class="panel">
     <h2>Trigger a run</h2>
-    <form action="/run" method="post" onsubmit="setTimeout(()=>location.reload(), 500)">
-      <button type="submit">Run ingestion now</button>
-    </form>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <button id="runBtn" onclick="triggerIngestion()">Run ingestion now</button>
+      <span id="runStatus" style="font-size: 13px; color: var(--muted);"></span>
+    </div>
   </div>
+
+  <script>
+    async function triggerIngestion() {
+      const btn = document.getElementById('runBtn');
+      const status = document.getElementById('runStatus');
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+      btn.style.cursor = 'not-allowed';
+      status.innerText = '⚡ Ingesting jobs... please wait (5-10s)';
+      status.style.color = 'var(--warn)';
+
+      try {
+        const resp = await fetch('/run', { method: 'POST' });
+        const data = await resp.json();
+        status.innerText = `Done! Found ${data.listings_found || 0} listings via ${data.source_used || 'unknown'}. Reloading...`;
+        status.style.color = 'var(--ok)';
+        setTimeout(() => location.reload(), 1200);
+      } catch (err) {
+        status.innerText = 'Error triggering ingestion: ' + err.message;
+        status.style.color = 'var(--err)';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+      }
+    }
+  </script>
 
   <div class="panel">
     <h2>Recent runs</h2>
